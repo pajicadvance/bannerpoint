@@ -6,6 +6,9 @@ import me.pajic.bannerpoint.config.ModClientConfig;
 import me.pajic.bannerpoint.networking.S2CBannerDistancePayload;
 import me.pajic.bannerpoint.networking.S2CBannerNamePayload;
 import net.minecraft.client.Minecraft;
+//? if >26.3 {
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
+//?}
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
@@ -17,6 +20,9 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
+//? if >26.3 {
+import net.minecraft.world.item.DyeColor;
+//?}
 import net.minecraft.world.waypoints.TrackedWaypoint;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,7 +79,12 @@ public class BannerNameRenderer {
 	}
 
 	public static void setName(S2CBannerNamePayload payload) {
-        infos.compute(payload.uuid(), (k, old) -> new BannerInfo(payload.name(), payload.bannerColor(), old == null ? -1 : old.farDistance()));
+		//? if >26.3 {
+		int color = AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(DyeColor.byId(payload.bannerColor())) & 0xFFFFFF;
+		//?} else {
+		/*int color = payload.bannerColor();
+		*///?}
+        infos.compute(payload.uuid(), (k, old) -> new BannerInfo(payload.name(), color, old == null ? -1 : old.farDistance()));
 	}
 
 	public static void setFarDistance(S2CBannerDistancePayload payload) {
@@ -201,7 +212,7 @@ public class BannerNameRenderer {
 		for (Label label : ordered) {
 			FormattedCharSequence text = buildText(font, infos.get(label.uuid), label.distance, config);
 			int width = font.width(text);
-			int x = Mth.clamp(label.centerX - width / 2, SCREEN_MARGIN, Math.max(SCREEN_MARGIN, graphics.guiWidth() - width - SCREEN_MARGIN));
+			int x = Math.clamp(label.centerX - width / 2, SCREEN_MARGIN, Math.max(SCREEN_MARGIN, graphics.guiWidth() - width - SCREEN_MARGIN));
 			int row = claimRow(rows, x, x + width);
 			if (row < 0) continue;
 			int y = label.top - ROW_HEIGHT - row * ROW_HEIGHT;

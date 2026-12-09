@@ -2,7 +2,9 @@ package me.pajic.bannerpoint.mixin.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import me.pajic.bannerpoint.client.BannerNameRenderer;
-import net.minecraft.client.DeltaTracker;
+//? if <=26.3 {
+/*import net.minecraft.client.DeltaTracker;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
@@ -29,8 +31,12 @@ public class LocatorBarRendererMixin {
 			method = "lambda$extractRenderState$1",
 			at = @At(
 					value = "INVOKE",
-                    //~ if >26.2 'blaze3d' -> 'renderpearl/api'
+					//? if >26.3 {
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+					//?} else {
+                    /*//~ if >26.2 'blaze3d' -> 'renderpearl/api'
                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+					*///?}
 					ordinal = 0
 			)
 	)
@@ -52,7 +58,13 @@ public class LocatorBarRendererMixin {
 			method = "extractRenderState",
 			at = @At("TAIL")
 	)
-	private void renderBannerNames(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void renderBannerNames(
+			GuiGraphicsExtractor graphics,
+			//? if <=26.3 {
+			/*DeltaTracker deltaTracker,
+			*///?}
+			CallbackInfo ci
+	) {
 		BannerNameRenderer.render(minecraft, graphics);
 	}
 }

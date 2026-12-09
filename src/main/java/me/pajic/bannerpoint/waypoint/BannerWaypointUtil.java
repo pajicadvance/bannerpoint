@@ -13,6 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+//? if >26.3 {
+import net.minecraft.util.CommonColors;
+//?}
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
@@ -120,7 +123,11 @@ public class BannerWaypointUtil {
 		NetworkingUtil.s2cIfSupported(player, new S2CBannerNamePayload(
 				((BannerBlockEntityExtension) bbe).bannerpoint$getUUID(),
 				customName,
-				bbe.getBaseColor().getTextColor()
+				//? if >26.3 {
+				bbe.getBaseColor().getId()
+				//?} else {
+				/*bbe.getBaseColor().getTextColor()
+				*///?}
 		));
 	}
 
@@ -134,7 +141,11 @@ public class BannerWaypointUtil {
 	}
 
 	public static Waypoint.Icon createBannerIcon(DyeColor color) {
-        return WaypointIconAccessor.bannerpoint$callInit(BANNER, Optional.of(color.getTextureDiffuseColor()));
+		//? if >26.3 {
+		return WaypointIconAccessor.bannerpoint$callInit(BANNER, Optional.of(CommonColors.TEXTURE_TINT_COLORS.pick(color)));
+		//?} else {
+		/*return WaypointIconAccessor.bannerpoint$callInit(BANNER, Optional.of(color.getTextureDiffuseColor()));
+		*///?}
 	}
 
 	public static boolean doesSourceIgnoreReceiver(final BannerBlockEntity source, final ServerPlayer receiver) {
